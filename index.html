@@ -145,8 +145,35 @@
             return;
         }
 
-        // AQUI É ONDE VAMOS CONECTAR COM O JAVA DEPOIS
-        // Exemplo de como os dados serão montados:
+
+        const payload = {
+            mensagem: message,
+            enviarSlack: sendSlack,
+            enviarEmail: sendEmail,
+            emailDestinatario: emailDestino
+        };
+
+        statusDiv.textContent = 'Enviando...';
+        statusDiv.className = '';
+
+        fetch('http://localhost:8080/api/notificar', {
+            method: 'POST', // Método de envio de dados
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+            .then(response => {
+                if(response.ok) {
+                    statusDiv.textContent = 'Notificação enviada com sucesso!';
+                    statusDiv.className = 'success';
+                } else {
+                    throw new Error('Erro no servidor');
+                }
+            })
+            .catch(error => {
+                statusDiv.textContent = 'Erro ao enviar. Verifique se o Java está rodando.';
+                statusDiv.className = 'error';
+                console.error(error);
+            });
        
         console.log("Dados prontos para o backend:", payload);
 
